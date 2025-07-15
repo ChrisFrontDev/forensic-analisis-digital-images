@@ -1,0 +1,1 @@
+# Data models for image processing and API responses
