@@ -97,7 +97,7 @@ class DetectionScore(BaseModel):
     method: DetectionMethod
     confidence: float = Field(..., ge=0.0, le=1.0)
     tampering_probability: float = Field(..., ge=0.0, le=1.0)
-    detected_regions: Optional[List[Dict[str, int]]] = None  # Bounding boxes
+    detected_regions: Optional[List[Dict[str, Any]]] = None  # Bounding boxes with metadata
     processing_time: float = Field(..., ge=0.0)  # seconds
     additional_info: Optional[Dict[str, Any]] = None
     
