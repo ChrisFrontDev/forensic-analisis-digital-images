@@ -42,7 +42,7 @@
     - Write unit tests with synthetic and real tampered images
     - _Requirements: 2.1, 2.4, 4.3_
 
-  - [ ] 3.4 Implement copy-move detection
+  - [x] 3.4 Implement copy-move detection
     - Create CopyMoveDetector class using SIFT/ORB feature matching
     - Implement region duplication detection algorithms
     - Add filtering for false positives in legitimate repeated patterns
