@@ -20,22 +20,22 @@
     - Write unit tests for file handling edge cases
     - _Requirements: 1.1, 1.5_
 
-- [ ] 3. Build traditional forensics detection engines
-  - [ ] 3.1 Implement Error Level Analysis (ELA) detector
+- [-] 3. Build traditional forensics detection engines
+  - [x] 3.1 Implement Error Level Analysis (ELA) detector
     - Create ErrorLevelAnalyzer class with JPEG compression analysis
     - Implement ELA image generation and anomaly scoring algorithms
     - Add configuration for ELA sensitivity parameters
     - Write unit tests with known tampered/valid samples
     - _Requirements: 2.1, 2.3, 4.3_
 
-  - [ ] 3.2 Implement metadata analysis detector
+  - [x] 3.2 Implement metadata analysis detector
     - Create MetadataAnalyzer class for EXIF data examination
     - Implement detection of editing software signatures and inconsistencies
     - Add timestamp and camera model validation logic
     - Write tests for various metadata manipulation scenarios
     - _Requirements: 2.4, 4.3_
 
-  - [ ] 3.3 Implement statistical analysis detector
+  - [-] 3.3 Implement statistical analysis detector
     - Create StatisticalAnalyzer class for pixel-level analysis
     - Implement histogram analysis and statistical anomaly detection
     - Add noise pattern analysis for detecting digital alterations
