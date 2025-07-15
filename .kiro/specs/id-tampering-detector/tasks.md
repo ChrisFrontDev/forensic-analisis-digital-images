@@ -6,14 +6,14 @@
   - Create configuration management system for model parameters and API settings
   - _Requirements: 3.1, 3.2_
 
-- [ ] 2. Implement core data models and utilities
-  - [ ] 2.1 Create data models for image processing and API responses
+- [x] 2. Implement core data models and utilities
+  - [x] 2.1 Create data models for image processing and API responses
     - Implement ImageData, DetectionResult, DetectionRequest, and DetectionResponse classes
     - Add validation logic for image formats and file sizes
     - Create error response models with proper HTTP status codes
     - _Requirements: 1.1, 1.5, 3.2, 3.4_
 
-  - [ ] 2.2 Implement file handling utilities
+  - [x] 2.2 Implement file handling utilities
     - Create ImageLoader class for reading and validating image files
     - Implement image format conversion and normalization functions
     - Add metadata extraction utilities using PIL/OpenCV
