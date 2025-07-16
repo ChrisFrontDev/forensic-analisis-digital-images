@@ -49,6 +49,43 @@
     - Write tests for various copy-paste tampering scenarios
     - _Requirements: 2.3, 4.3_
 
+  - [ ] 3.5 Enhance noise analysis detector with advanced techniques
+    - Upgrade existing statistical analyzer to include PRNU (Photo Response Non-Uniformity) analysis
+    - Implement wavelet-based noise pattern detection for camera sensor fingerprinting
+    - Add enhanced noise inconsistency detection for identifying spliced regions
+    - Write tests for various noise manipulation and sensor mismatch scenarios
+    - _Requirements: 2.1, 2.4, 4.3_
+
+  - [ ] 3.6 Implement resampling detection
+    - Create ResamplingDetector class using FFT (Fast Fourier Transform) analysis
+    - Implement Radon transform-based detection for rotation and scaling artifacts
+    - Add periodic pattern detection in frequency domain for resampling traces
+    - Write tests for images with rotation, scaling, and interpolation artifacts
+    - _Requirements: 2.1, 2.4, 4.3_
+
+  - [ ] 3.7 Implement JPEG ghost detection
+    - Create JPEGGhostDetector class for double compression analysis
+    - Implement quantization table analysis for detecting multiple JPEG saves
+    - Add compression history reconstruction to identify editing workflows
+    - Write tests for various double compression and re-encoding scenarios
+    - _Requirements: 2.3, 2.4, 4.3_
+
+
+
+  - [ ] 3.8 Implement lighting analysis detector
+    - Create LightingAnalyzer class for shadow and illumination consistency
+    - Implement 3D lighting model reconstruction for detecting inconsistencies
+    - Add shadow direction and intensity analysis across image regions
+    - Write tests for images with inconsistent lighting and shadow manipulation
+    - _Requirements: 2.1, 2.2, 4.3_
+
+  - [ ] 3.9 Implement CFA (Color Filter Array) analysis
+    - Create CFAAnalyzer class for sensor pattern analysis
+    - Implement Bayer pattern detection and consistency verification
+    - Add demosaicing artifact detection for identifying synthetic regions
+    - Write tests for various sensor pattern inconsistencies and synthetic content
+    - _Requirements: 2.1, 2.4, 4.3_
+
 - [ ] 4. Build machine learning detection engine
   - [ ] 4.1 Create dataset management system
     - Implement DatasetManager class for loading fraud/valid image datasets

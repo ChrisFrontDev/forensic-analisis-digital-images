@@ -24,11 +24,14 @@ This feature implements a tampering detection system for digital ID documents th
 
 #### Acceptance Criteria
 
-1. WHEN an image contains photo substitution THEN the system SHALL detect inconsistencies in facial features or lighting
-2. WHEN an image has text alterations THEN the system SHALL identify modified text fields or numbers
-3. WHEN an image shows copy-paste artifacts THEN the system SHALL detect edge inconsistencies and compression artifacts
-4. WHEN an image has been digitally altered THEN the system SHALL analyze metadata and compression patterns
-5. IF multiple manipulation techniques are present THEN the system SHALL aggregate detection scores appropriately
+1. WHEN an image contains photo substitution THEN the system SHALL detect inconsistencies in facial features, lighting, and sensor patterns
+2. WHEN an image has text alterations THEN the system SHALL identify modified text fields or numbers using resampling and compression analysis
+3. WHEN an image shows copy-paste artifacts THEN the system SHALL detect edge inconsistencies, compression artifacts, and duplicated regions
+4. WHEN an image has been digitally altered THEN the system SHALL analyze metadata, compression patterns, noise characteristics, and sensor fingerprints
+5. WHEN an image contains face replacements or deepfakes THEN the system SHALL detect facial landmark inconsistencies and lighting anomalies
+6. WHEN an image has been resampled or geometrically transformed THEN the system SHALL identify periodic artifacts in frequency domain
+7. WHEN an image shows double JPEG compression THEN the system SHALL detect quantization inconsistencies and compression history
+8. IF multiple manipulation techniques are present THEN the system SHALL aggregate detection scores appropriately
 
 ### Requirement 3
 

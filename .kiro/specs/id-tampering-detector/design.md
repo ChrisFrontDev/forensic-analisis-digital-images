@@ -48,8 +48,13 @@ The system follows a modular architecture with clear separation of concerns:
 #### Traditional Forensics Engine
 - **ErrorLevelAnalyzer**: Implements Error Level Analysis for compression inconsistencies
 - **MetadataAnalyzer**: Examines EXIF data and file properties
-- **StatisticalAnalyzer**: Performs pixel-level statistical analysis
+- **StatisticalAnalyzer**: Performs pixel-level statistical analysis with PRNU and wavelet-based noise detection
 - **CopyMoveDetector**: Identifies duplicated regions using SIFT/ORB features
+- **ResamplingDetector**: Uses FFT and Radon transforms to detect rotation/scaling artifacts
+- **JPEGGhostDetector**: Analyzes double compression and quantization patterns
+- **FaceReplacementDetector**: Specialized detection for face swaps and deepfakes
+- **LightingAnalyzer**: Detects shadow and illumination inconsistencies
+- **CFAAnalyzer**: Examines Color Filter Array patterns and sensor fingerprints
 
 #### Machine Learning Engine
 - **CNNClassifier**: Deep learning model for binary classification (valid/tampered)
