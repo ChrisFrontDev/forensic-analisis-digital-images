@@ -20,7 +20,7 @@
     - Write unit tests for file handling edge cases
     - _Requirements: 1.1, 1.5_
 
-- [-] 3. Build traditional forensics detection engines
+- [x] 3. Build traditional forensics detection engines
   - [x] 3.1 Implement Error Level Analysis (ELA) detector
     - Create ErrorLevelAnalyzer class with JPEG compression analysis
     - Implement ELA image generation and anomaly scoring algorithms
