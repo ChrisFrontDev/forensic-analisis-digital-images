@@ -48,7 +48,9 @@ The system follows a modular architecture with clear separation of concerns:
 #### Traditional Forensics Engine
 - **ErrorLevelAnalyzer**: Implements Error Level Analysis for compression inconsistencies
 - **MetadataAnalyzer**: Examines EXIF data and file properties
-- **StatisticalAnalyzer**: Performs pixel-level statistical analysis with PRNU and wavelet-based noise detection
+- **StatisticalAnalyzer**: Performs basic pixel-level statistical analysis and histogram-based anomaly detection
+- **PRNUAnalyzer**: Extracts and analyzes Photo Response Non-Uniformity patterns for sensor fingerprinting
+- **WaveletAnalyzer**: Performs wavelet-based noise detection and frequency domain analysis
 - **CopyMoveDetector**: Identifies duplicated regions using SIFT/ORB features
 - **ResamplingDetector**: Uses FFT and Radon transforms to detect rotation/scaling artifacts
 - **JPEGGhostDetector**: Analyzes double compression and quantization patterns
@@ -93,11 +95,14 @@ class DetectionResult:
 class DetectionRequest(BaseModel):
     image: UploadFile
     include_details: bool = False
+    include_engine_scores: bool = False
 
 class DetectionResponse(BaseModel):
     result: str  # "valid" or "tampered"
     confidence: float  # 0-100
     tampering_type: Optional[str]
+    detection_methods: Optional[List[str]]  # Which methods contributed to result
+    engine_scores: Optional[Dict[str, float]]  # Individual engine confidence scores
     details: Optional[Dict[str, Any]]
     processing_time: float
 ```
@@ -111,6 +116,7 @@ class TrainingConfig:
     epochs: int
     learning_rate: float
     validation_split: float
+    selected_features: Optional[List[str]]  # Configurable feature selection from detection engines
 
 @dataclass
 class ModelMetrics:

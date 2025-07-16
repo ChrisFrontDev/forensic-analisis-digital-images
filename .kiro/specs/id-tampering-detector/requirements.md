@@ -41,13 +41,15 @@ This feature implements a tampering detection system for digital ID documents th
 
 1. WHEN calling the detection API THEN the system SHALL accept image file uploads via HTTP POST
 2. WHEN processing is complete THEN the system SHALL return JSON responses with standardized format
-3. WHEN multiple images are submitted THEN the system SHALL support batch processing
-4. IF API rate limits are exceeded THEN the system SHALL return appropriate HTTP status codes
-5. WHEN errors occur THEN the system SHALL return detailed error information in the response
+3. WHEN tampering is detected THEN the system SHALL indicate which detection methods contributed to the result
+4. WHEN processing is complete THEN the system SHALL optionally provide confidence scores from individual detection engines
+5. WHEN multiple images are submitted THEN the system SHALL support batch processing
+6. IF API rate limits are exceeded THEN the system SHALL return appropriate HTTP status codes
+7. WHEN errors occur THEN the system SHALL return detailed error information in the response
 
 ### Requirement 4
 
-**User Story:** As a system administrator, I want the detector to be trained on relevant datasets, so that it can accurately distinguish between legitimate and tampered ID documents.
+**User Story:** As a system administrator, I want the detector to be trained on relevant datasets, so that I can accurately distinguish between legitimate and tampered ID documents.
 
 #### Acceptance Criteria
 
@@ -56,6 +58,7 @@ This feature implements a tampering detection system for digital ID documents th
 3. WHEN processing new images THEN the system SHALL apply learned patterns from training data
 4. IF model confidence is low THEN the system SHALL flag images for manual review
 5. WHEN retraining occurs THEN the system SHALL preserve or improve existing performance metrics
+6. WHEN training models THEN the system SHALL allow selection of specific features from available detection engines
 
 ### Requirement 5
 
@@ -68,3 +71,4 @@ This feature implements a tampering detection system for digital ID documents th
 3. WHEN API calls are made THEN the system SHALL log request details and response codes
 4. IF suspicious patterns emerge THEN the system SHALL generate alerts for investigation
 5. WHEN audit reports are needed THEN the system SHALL provide exportable processing history
+

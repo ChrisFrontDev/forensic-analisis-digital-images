@@ -11,7 +11,8 @@
     - Implement ImageData, DetectionResult, DetectionRequest, and DetectionResponse classes
     - Add validation logic for image formats and file sizes
     - Create error response models with proper HTTP status codes
-    - _Requirements: 1.1, 1.5, 3.2, 3.4_
+    - Add support for detection method transparency and individual engine scores
+    - _Requirements: 1.1, 1.5, 3.2, 3.3, 3.4_
 
   - [x] 2.2 Implement file handling utilities
     - Create ImageLoader class for reading and validating image files
@@ -49,37 +50,42 @@
     - Write tests for various copy-paste tampering scenarios
     - _Requirements: 2.3, 4.3_
 
-  - [ ] 3.5 Enhance noise analysis detector with advanced techniques
-    - Upgrade existing statistical analyzer to include PRNU (Photo Response Non-Uniformity) analysis
-    - Implement wavelet-based noise pattern detection for camera sensor fingerprinting
-    - Add enhanced noise inconsistency detection for identifying spliced regions
-    - Write tests for various noise manipulation and sensor mismatch scenarios
+  - [ ] 3.5 Implement PRNU (Photo Response Non-Uniformity) analyzer
+    - Create PRNUAnalyzer class for camera sensor fingerprint extraction
+    - Implement sensor pattern extraction using noise residue analysis
+    - Add cross-correlation analysis for detecting spliced regions from different cameras
+    - Write tests for various sensor mismatch and splicing scenarios
     - _Requirements: 2.1, 2.4, 4.3_
 
-  - [ ] 3.6 Implement resampling detection
+  - [ ] 3.6 Implement wavelet-based noise analyzer
+    - Create WaveletAnalyzer class for frequency domain noise analysis
+    - Implement multi-scale wavelet decomposition for noise pattern detection
+    - Add noise inconsistency detection across different frequency bands
+    - Write tests for various noise manipulation and filtering scenarios
+    - _Requirements: 2.1, 2.4, 4.3_
+
+  - [ ] 3.7 Implement resampling detection
     - Create ResamplingDetector class using FFT (Fast Fourier Transform) analysis
     - Implement Radon transform-based detection for rotation and scaling artifacts
     - Add periodic pattern detection in frequency domain for resampling traces
     - Write tests for images with rotation, scaling, and interpolation artifacts
     - _Requirements: 2.1, 2.4, 4.3_
 
-  - [ ] 3.7 Implement JPEG ghost detection
+  - [ ] 3.8 Implement JPEG ghost detection
     - Create JPEGGhostDetector class for double compression analysis
     - Implement quantization table analysis for detecting multiple JPEG saves
     - Add compression history reconstruction to identify editing workflows
     - Write tests for various double compression and re-encoding scenarios
     - _Requirements: 2.3, 2.4, 4.3_
 
-
-
-  - [ ] 3.8 Implement lighting analysis detector
+  - [ ] 3.9 Implement lighting analysis detector
     - Create LightingAnalyzer class for shadow and illumination consistency
     - Implement 3D lighting model reconstruction for detecting inconsistencies
     - Add shadow direction and intensity analysis across image regions
     - Write tests for images with inconsistent lighting and shadow manipulation
     - _Requirements: 2.1, 2.2, 4.3_
 
-  - [ ] 3.9 Implement CFA (Color Filter Array) analysis
+  - [ ] 3.10 Implement CFA (Color Filter Array) analysis
     - Create CFAAnalyzer class for sensor pattern analysis
     - Implement Bayer pattern detection and consistency verification
     - Add demosaicing artifact detection for identifying synthetic regions
@@ -133,9 +139,11 @@
   - [ ] 5.3 Implement result aggregation system
     - Create ResultAggregator class combining detection engine outputs
     - Implement confidence score calculation and tampering type classification
+    - Add logic for tracking which detection methods contributed to results
+    - Add support for individual engine confidence score reporting
     - Add logic for handling conflicting detection results
     - Write tests for result aggregation accuracy and consistency
-    - _Requirements: 1.2, 1.3, 2.5, 4.4_
+    - _Requirements: 1.2, 1.3, 2.8, 3.3, 3.4_
 
 - [ ] 6. Build REST API layer
   - [ ] 6.1 Create FastAPI application structure
@@ -177,10 +185,11 @@
 - [ ] 8. Build training and evaluation system
   - [ ] 8.1 Create model training pipeline
     - Implement ModelTrainer class with configurable training parameters
+    - Add configurable feature selection from available detection engines
     - Add training progress monitoring and early stopping capabilities
     - Create model checkpointing and version management system
     - Write training pipeline tests with synthetic datasets
-    - _Requirements: 4.1, 4.2, 4.5_
+    - _Requirements: 4.1, 4.2, 4.5, 4.6_
 
   - [ ] 8.2 Implement model evaluation and validation
     - Create ValidationEngine for comprehensive model performance testing
