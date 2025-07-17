@@ -166,11 +166,11 @@ class CNNClassifier:
         """Get image transformations for training or validation."""
         if is_training:
             if forensics_safe:
-                # Forensics-safe augmentation - preserves tampering evidence
+                # Ultra-conservative forensics-safe augmentation
                 return transforms.Compose([
                     transforms.Resize((256, 256)),
                     transforms.RandomCrop(224),
-                    transforms.RandomHorizontalFlip(p=0.5),  # Preserves most forensic properties
+                    # Removed: RandomHorizontalFlip - can affect text readability and directional artifacts
                     # Removed: RandomRotation, ColorJitter - these can mask tampering artifacts
                     transforms.ToTensor(),
                     transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])

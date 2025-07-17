@@ -65,11 +65,11 @@ class DataAugmentation:
         self.forensics_safe = forensics_safe
         
         if forensics_safe:
-            # Only geometric transformations that preserve forensic properties
+            # Ultra-conservative: Only transformations that definitely preserve forensic evidence
             self.transforms = [
-                self._flip_horizontal,
-                self._minor_rotation,  # Very small rotations only
-                self._crop_and_resize,  # Cropping without quality loss
+                self._crop_and_resize,  # Cropping without quality loss - safest option
+                # Removed horizontal flip - can affect text readability and directional artifacts
+                # Removed rotation - even minor rotation can affect some forensic traces
             ]
         else:
             # Traditional augmentations (potentially harmful for forensics)

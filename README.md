@@ -42,10 +42,14 @@ This system combines multiple detection methods to identify potential tampering 
 Our implementation includes two augmentation modes:
 
 #### ✅ **Forensics-Safe Augmentation** (Default)
-- **Horizontal Flipping**: Preserves pixel relationships and forensic properties
-- **Minor Rotation** (±1°): Minimal geometric changes that don't affect most forensic traces
 - **Crop & Resize**: High-quality resampling that maintains statistical properties
-- **Avoids**: Blur, noise, color changes, brightness/contrast adjustments
+- **Avoids**: Horizontal flipping (affects text/directional artifacts), rotation, blur, noise, color changes, brightness/contrast adjustments
+
+**Ultra-Conservative Approach**: Only uses cropping and resizing to preserve all forensic evidence including:
+- Text readability and orientation
+- Directional tampering artifacts  
+- PRNU sensor noise patterns
+- Lighting direction analysis
 
 #### ⚠️ **Traditional Augmentation** (Optional)
 - Standard computer vision augmentations
