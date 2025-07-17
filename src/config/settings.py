@@ -55,6 +55,10 @@ class ForensicsSettings(BaseSettings):
     statistical_window_size: int = Field(default=8, env="STAT_WINDOW_SIZE")
     statistical_threshold: float = Field(default=0.1, env="STAT_THRESHOLD")
     
+    # Lighting analysis settings
+    lighting_window_size: int = Field(default=16, env="LIGHTING_WINDOW_SIZE")
+    lighting_threshold: float = Field(default=0.15, env="LIGHTING_THRESHOLD")
+    
     # Copy-move detection settings
     sift_features: int = Field(default=1000, env="SIFT_FEATURES")
     match_threshold: float = Field(default=0.7, env="MATCH_THRESHOLD")

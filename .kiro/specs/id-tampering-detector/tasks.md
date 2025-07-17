@@ -78,7 +78,7 @@
     - Write tests for various double compression and re-encoding scenarios
     - _Requirements: 2.3, 2.4, 4.3_
 
-  - [ ] 3.9 Implement lighting analysis detector
+  - [x] 3.9 Implement lighting analysis detector
     - Create LightingAnalyzer class for shadow and illumination consistency
     - Implement 3D lighting model reconstruction for detecting inconsistencies
     - Add shadow direction and intensity analysis across image regions
