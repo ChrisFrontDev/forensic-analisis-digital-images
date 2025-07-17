@@ -71,7 +71,7 @@
     - Write tests for images with rotation, scaling, and interpolation artifacts
     - _Requirements: 2.1, 2.4, 4.3_
 
-  - [ ] 3.8 Implement JPEG ghost detection
+  - [x] 3.8 Implement JPEG ghost detection
     - Create JPEGGhostDetector class for double compression analysis
     - Implement quantization table analysis for detecting multiple JPEG saves
     - Add compression history reconstruction to identify editing workflows
