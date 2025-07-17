@@ -34,6 +34,7 @@ class DetectionMethod(str, Enum):
     PRNU_ANALYSIS = "prnu_analysis"
     WAVELET_ANALYSIS = "wavelet_analysis"
     RESAMPLING_DETECTION = "resampling_detection"
+    JPEG_GHOST_DETECTION = "jpeg_ghost_detection"
     CNN_CLASSIFIER = "cnn_classifier"
     TRADITIONAL_ML = "traditional_ml"
     ENSEMBLE = "ensemble"
