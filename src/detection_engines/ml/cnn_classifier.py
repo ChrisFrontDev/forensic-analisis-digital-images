@@ -40,6 +40,7 @@ class TrainingConfig:
     device: str = "auto"  # "auto", "cpu", or "cuda"
     save_best_model: bool = True
     model_save_path: str = "models/cnn_classifier.pth"
+    forensics_safe_augmentation: bool = True  # Use forensics-aware augmentation
 
 
 @dataclass
@@ -161,18 +162,30 @@ class CNNClassifier:
         
         return model.to(self.device)
     
-    def _get_transforms(self, is_training: bool = True) -> transforms.Compose:
+    def _get_transforms(self, is_training: bool = True, forensics_safe: bool = True) -> transforms.Compose:
         """Get image transformations for training or validation."""
         if is_training:
-            return transforms.Compose([
-                transforms.Resize((256, 256)),
-                transforms.RandomCrop(224),
-                transforms.RandomHorizontalFlip(p=0.5),
-                transforms.RandomRotation(degrees=5),
-                transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2, hue=0.1),
-                transforms.ToTensor(),
-                transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
-            ])
+            if forensics_safe:
+                # Forensics-safe augmentation - preserves tampering evidence
+                return transforms.Compose([
+                    transforms.Resize((256, 256)),
+                    transforms.RandomCrop(224),
+                    transforms.RandomHorizontalFlip(p=0.5),  # Preserves most forensic properties
+                    # Removed: RandomRotation, ColorJitter - these can mask tampering artifacts
+                    transforms.ToTensor(),
+                    transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+                ])
+            else:
+                # Traditional augmentation (potentially harmful for forensics)
+                return transforms.Compose([
+                    transforms.Resize((256, 256)),
+                    transforms.RandomCrop(224),
+                    transforms.RandomHorizontalFlip(p=0.5),
+                    transforms.RandomRotation(degrees=5),
+                    transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2, hue=0.1),
+                    transforms.ToTensor(),
+                    transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+                ])
         else:
             return transforms.Compose([
                 transforms.Resize((224, 224)),
@@ -191,7 +204,8 @@ class CNNClassifier:
         
         # Create datasets
         train_dataset = TamperingDataset(
-            train_paths, train_labels, self._get_transforms(is_training=True)
+            train_paths, train_labels, 
+            self._get_transforms(is_training=True, forensics_safe=self.config.forensics_safe_augmentation)
         )
         val_dataset = TamperingDataset(
             val_paths, val_labels, self._get_transforms(is_training=False)

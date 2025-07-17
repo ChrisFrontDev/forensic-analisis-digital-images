@@ -46,24 +46,41 @@ class DatasetSplit:
 
 
 class DataAugmentation:
-    """Data augmentation pipeline for training data expansion."""
+    """
+    Forensics-aware data augmentation pipeline for tampering detection.
     
-    def __init__(self, augmentation_factor: int = 3):
+    This class implements augmentation techniques that preserve forensic evidence
+    while still providing data diversity for training.
+    """
+    
+    def __init__(self, augmentation_factor: int = 3, forensics_safe: bool = True):
         """
         Initialize data augmentation pipeline.
         
         Args:
             augmentation_factor: Number of augmented versions per original image
+            forensics_safe: If True, only use transformations that preserve forensic evidence
         """
         self.augmentation_factor = augmentation_factor
-        self.transforms = [
-            self._rotate_image,
-            self._adjust_brightness,
-            self._adjust_contrast,
-            self._add_noise,
-            self._blur_image,
-            self._flip_horizontal,
-        ]
+        self.forensics_safe = forensics_safe
+        
+        if forensics_safe:
+            # Only geometric transformations that preserve forensic properties
+            self.transforms = [
+                self._flip_horizontal,
+                self._minor_rotation,  # Very small rotations only
+                self._crop_and_resize,  # Cropping without quality loss
+            ]
+        else:
+            # Traditional augmentations (potentially harmful for forensics)
+            self.transforms = [
+                self._rotate_image,
+                self._adjust_brightness,
+                self._adjust_contrast,
+                self._add_noise,
+                self._blur_image,
+                self._flip_horizontal,
+            ]
     
     def _rotate_image(self, image: np.ndarray) -> np.ndarray:
         """Rotate image by small random angle."""
@@ -99,8 +116,35 @@ class DataAugmentation:
         return cv2.GaussianBlur(image, (3, 3), 0.5)
     
     def _flip_horizontal(self, image: np.ndarray) -> np.ndarray:
-        """Flip image horizontally."""
+        """Flip image horizontally - preserves most forensic properties."""
         return cv2.flip(image, 1)
+    
+    def _minor_rotation(self, image: np.ndarray) -> np.ndarray:
+        """Apply very small rotation (±1 degree) to preserve forensic evidence."""
+        angle = random.uniform(-1, 1)  # Much smaller than traditional augmentation
+        height, width = image.shape[:2]
+        center = (width // 2, height // 2)
+        rotation_matrix = cv2.getRotationMatrix2D(center, angle, 1.0)
+        return cv2.warpAffine(image, rotation_matrix, (width, height))
+    
+    def _crop_and_resize(self, image: np.ndarray) -> np.ndarray:
+        """Crop and resize without quality loss - preserves pixel relationships."""
+        height, width = image.shape[:2]
+        
+        # Random crop (90-95% of original size)
+        crop_factor = random.uniform(0.90, 0.95)
+        new_height = int(height * crop_factor)
+        new_width = int(width * crop_factor)
+        
+        # Random crop position
+        start_y = random.randint(0, height - new_height)
+        start_x = random.randint(0, width - new_width)
+        
+        # Crop
+        cropped = image[start_y:start_y + new_height, start_x:start_x + new_width]
+        
+        # Resize back to original size using high-quality interpolation
+        return cv2.resize(cropped, (width, height), interpolation=cv2.INTER_LANCZOS4)
     
     def augment_image(self, image: np.ndarray) -> List[np.ndarray]:
         """

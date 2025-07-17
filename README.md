@@ -31,9 +31,34 @@ This system combines multiple detection methods to identify potential tampering 
 
 ### Dataset Management
 - **Automated Data Loading**: Handles fraud/valid image datasets
-- **Data Augmentation**: Expands training data with realistic transformations
+- **Forensics-Aware Data Augmentation**: Expands training data while preserving tampering evidence
 - **Stratified Splitting**: Maintains class balance across train/validation/test sets
 - **Cross-Validation**: K-fold validation for robust model evaluation
+
+### 🔬 Forensics-Aware Data Augmentation
+
+**Critical Insight**: Traditional data augmentation techniques (blur, noise, brightness/contrast changes) can actually **mask tampering artifacts** and hurt detection performance.
+
+Our implementation includes two augmentation modes:
+
+#### ✅ **Forensics-Safe Augmentation** (Default)
+- **Horizontal Flipping**: Preserves pixel relationships and forensic properties
+- **Minor Rotation** (±1°): Minimal geometric changes that don't affect most forensic traces
+- **Crop & Resize**: High-quality resampling that maintains statistical properties
+- **Avoids**: Blur, noise, color changes, brightness/contrast adjustments
+
+#### ⚠️ **Traditional Augmentation** (Optional)
+- Standard computer vision augmentations
+- May reduce forensic detection accuracy
+- Use only for comparison or non-forensic applications
+
+```python
+# Forensics-safe augmentation (recommended)
+augmentation = DataAugmentation(forensics_safe=True)
+
+# CNN with forensics-safe augmentation
+config = TrainingConfig(forensics_safe_augmentation=True)
+```
 
 ## 📦 Installation
 
