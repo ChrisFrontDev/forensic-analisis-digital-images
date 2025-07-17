@@ -33,6 +33,7 @@ class DetectionMethod(str, Enum):
     COPY_MOVE_DETECTION = "copy_move_detection"
     PRNU_ANALYSIS = "prnu_analysis"
     WAVELET_ANALYSIS = "wavelet_analysis"
+    RESAMPLING_DETECTION = "resampling_detection"
     CNN_CLASSIFIER = "cnn_classifier"
     TRADITIONAL_ML = "traditional_ml"
     ENSEMBLE = "ensemble"

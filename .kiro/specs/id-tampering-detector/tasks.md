@@ -64,7 +64,7 @@
     - Write tests for various noise manipulation and filtering scenarios
     - _Requirements: 2.1, 2.4, 4.3_
 
-  - [ ] 3.7 Implement resampling detection
+  - [x] 3.7 Implement resampling detection
     - Create ResamplingDetector class using FFT (Fast Fourier Transform) analysis
     - Implement Radon transform-based detection for rotation and scaling artifacts
     - Add periodic pattern detection in frequency domain for resampling traces
