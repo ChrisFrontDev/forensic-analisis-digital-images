@@ -50,7 +50,7 @@
     - Write tests for various copy-paste tampering scenarios
     - _Requirements: 2.3, 4.3_
 
-  - [ ] 3.5 Implement PRNU (Photo Response Non-Uniformity) analyzer
+  - [x] 3.5 Implement PRNU (Photo Response Non-Uniformity) analyzer
     - Create PRNUAnalyzer class for camera sensor fingerprint extraction
     - Implement sensor pattern extraction using noise residue analysis
     - Add cross-correlation analysis for detecting spliced regions from different cameras
