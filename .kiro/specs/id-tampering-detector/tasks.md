@@ -92,22 +92,22 @@
     - Write tests for various sensor pattern inconsistencies and synthetic content
     - _Requirements: 2.1, 2.4, 4.3_
 
-- [ ] 4. Build machine learning detection engine
-  - [ ] 4.1 Create dataset management system
+- [-] 4. Build machine learning detection engine
+  - [x] 4.1 Create dataset management system
     - Implement DatasetManager class for loading fraud/valid image datasets
     - Create data augmentation pipeline for training data expansion
     - Implement train/validation/test split with stratified sampling
     - Add dataset statistics and validation reporting
     - _Requirements: 4.1, 4.2_
 
-  - [ ] 4.2 Implement CNN-based classifier
+  - [x] 4.2 Implement CNN-based classifier
     - Create CNNClassifier class with PyTorch/TensorFlow backend
     - Implement transfer learning from pre-trained vision models
     - Add fine-tuning capabilities for ID document specific features
     - Create model training and validation loops with metrics tracking
     - _Requirements: 2.1, 2.2, 4.2, 4.3_
 
-  - [ ] 4.3 Implement feature-based traditional ML classifier
+  - [-] 4.3 Implement feature-based traditional ML classifier
     - Create FeatureBasedClassifier using scikit-learn
     - Implement feature extraction from forensics engines for ML input
     - Add ensemble methods combining multiple traditional ML algorithms
