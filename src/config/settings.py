@@ -67,6 +67,10 @@ class ForensicsSettings(BaseSettings):
     check_exif: bool = Field(default=True, env="CHECK_EXIF")
     check_timestamps: bool = Field(default=True, env="CHECK_TIMESTAMPS")
     
+    # CFA analysis settings
+    cfa_block_size: int = Field(default=64, env="CFA_BLOCK_SIZE")
+    cfa_threshold: float = Field(default=0.15, env="CFA_THRESHOLD")
+    
     class Config:
         env_file = ".env"
 
