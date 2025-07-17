@@ -57,7 +57,7 @@
     - Write tests for various sensor mismatch and splicing scenarios
     - _Requirements: 2.1, 2.4, 4.3_
 
-  - [ ] 3.6 Implement wavelet-based noise analyzer
+  - [x] 3.6 Implement wavelet-based noise analyzer
     - Create WaveletAnalyzer class for frequency domain noise analysis
     - Implement multi-scale wavelet decomposition for noise pattern detection
     - Add noise inconsistency detection across different frequency bands
