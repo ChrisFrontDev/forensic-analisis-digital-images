@@ -4,6 +4,31 @@ Feature-based traditional ML classifier for ID tampering detection.
 This module implements traditional machine learning classifiers using features
 extracted from forensic detection engines, with ensemble methods and
 hyperparameter tuning capabilities.
+
+DTYPE STRATEGY:
+===============
+This module uses np.float32 for all feature values to optimize ML performance:
+
+Memory Efficiency:
+- np.float32: 4 bytes per value
+- np.float64: 8 bytes per value  
+- 50% memory savings for large datasets
+
+ML Framework Compatibility:
+- PyTorch default: torch.float32
+- TensorFlow default: tf.float32
+- Scikit-learn: optimized for float32
+
+Precision Trade-offs:
+- float32: ~7 decimal digits (sufficient for image features)
+- float64: ~15 decimal digits (unnecessary for most ML features)
+
+Performance Benefits:
+- Faster vectorized operations
+- Better CPU cache utilization
+- Reduced memory bandwidth requirements
+
+Use to_python_types() method only when serialization is required (JSON, APIs).
 """
 
 import os
@@ -12,6 +37,7 @@ import time
 from pathlib import Path
 from typing import Dict, List, Tuple, Optional, Any, Union
 from dataclasses import dataclass
+import numbers
 
 import numpy as np
 import pandas as pd
@@ -104,7 +130,15 @@ class MLConfig:
 
 
 class FeatureExtractor:
-    """Extracts features from images using traditional forensic engines."""
+    """
+    Extracts features from images using traditional forensic engines.
+    
+    This class uses np.float32 for all feature values for optimal ML performance:
+    - Memory efficiency: 50% less memory than float64 (4 bytes vs 8 bytes)
+    - ML compatibility: Default dtype for PyTorch, TensorFlow, and scikit-learn
+    - Sufficient precision: ~7 decimal digits adequate for image feature values
+    - Performance: Faster computation and better cache utilization
+    """
     
     def __init__(self, config: FeatureExtractionConfig):
         """
@@ -150,8 +184,16 @@ class FeatureExtractor:
         if 'cfa' in self.config.enabled_engines and self.config.extract_cfa_features:
             self.engines['cfa'] = CFAAnalyzer()
     
-    def _extract_basic_image_features(self, image_path: str) -> Dict[str, float]:
-        """Extract basic image features."""
+    def _extract_basic_image_features(self, image_path: str) -> Dict[str, np.number]:
+        """
+        Extract basic image features using np.float32 for ML optimization.
+        
+        Returns features as np.float32 because:
+        - Image statistics (mean, std, etc.) don't need float64 precision
+        - 50% memory savings: critical for large datasets
+        - Compatible with all ML frameworks (PyTorch, TensorFlow, scikit-learn)
+        - Faster vectorized operations
+        """
         try:
             # Load image
             image = cv2.imread(image_path)
@@ -184,24 +226,27 @@ class FeatureExtractor:
             # Texture features (Local Binary Pattern approximation)
             texture_variance = np.var(gray)
             
+            # Convert all features to np.float32 for ML optimization
+            # This provides the best balance of precision, memory usage, and performance
             features = {
-                'width': width,
-                'height': height,
-                'aspect_ratio': width / height,
-                'total_pixels': width * height,
-                'mean_r': mean_rgb[2],
-                'mean_g': mean_rgb[1],
-                'mean_b': mean_rgb[0],
-                'std_r': std_rgb[2],
-                'std_g': std_rgb[1],
-                'std_b': std_rgb[0],
-                'edge_density': edge_density,
-                'texture_variance': texture_variance,
+                'width': np.float32(width),
+                'height': np.float32(height),
+                'aspect_ratio': np.float32(width / height),
+                'total_pixels': np.float32(width * height),
+                'mean_r': np.float32(mean_rgb[2]),
+                'mean_g': np.float32(mean_rgb[1]),
+                'mean_b': np.float32(mean_rgb[0]),
+                'std_r': np.float32(std_rgb[2]),
+                'std_g': np.float32(std_rgb[1]),
+                'std_b': np.float32(std_rgb[0]),
+                'edge_density': np.float32(edge_density),
+                'texture_variance': np.float32(texture_variance),
             }
             
-            # Add histogram features
+            # Add histogram features as np.float32
+            # Histogram statistics don't require high precision but benefit from memory efficiency
             for i, val in enumerate(hist_features):
-                features[f'hist_feature_{i}'] = val
+                features[f'hist_feature_{i}'] = np.float32(val)
             
             return features
             
@@ -209,8 +254,13 @@ class FeatureExtractor:
             print(f"Warning: Could not extract basic features from {image_path}: {e}")
             return {}
     
-    def _safe_engine_call(self, engine_name: str, image_path: str) -> Dict[str, float]:
-        """Safely call a detection engine and extract numerical features."""
+    def _safe_engine_call(self, engine_name: str, image_path: str) -> Dict[str, np.number]:
+        """
+        Safely call a detection engine and extract numerical features as np.float32.
+        
+        Converts all forensic engine outputs to np.float32 for consistency and ML optimization.
+        This ensures uniform dtype across all features regardless of source engine.
+        """
         try:
             engine = self.engines.get(engine_name)
             if engine is None:
@@ -223,33 +273,40 @@ class FeatureExtractor:
                 # Extract numerical features from the result
                 features = {}
                 
+                # Extract core forensic metrics as np.float32
+                # Confidence scores and probabilities are naturally in [0,1] range
+                # where float32 precision (7 decimal places) is more than sufficient
                 if hasattr(result, 'confidence'):
-                    features[f'{engine_name}_confidence'] = float(result.confidence)
+                    features[f'{engine_name}_confidence'] = np.float32(result.confidence)
                 
                 if hasattr(result, 'tampering_probability'):
-                    features[f'{engine_name}_tampering_prob'] = float(result.tampering_probability)
+                    features[f'{engine_name}_tampering_prob'] = np.float32(result.tampering_probability)
                 
                 if hasattr(result, 'processing_time'):
-                    features[f'{engine_name}_processing_time'] = float(result.processing_time)
+                    features[f'{engine_name}_processing_time'] = np.float32(result.processing_time)
                 
                 # Extract additional numerical info
                 if hasattr(result, 'additional_info') and result.additional_info:
                     for key, value in result.additional_info.items():
-                        if isinstance(value, (int, float)):
-                            features[f'{engine_name}_{key}'] = float(value)
+                        # Convert all numeric values to np.float32 for consistency
+                        # This ensures uniform dtype regardless of original engine output type
+                        if isinstance(value, (int, float, np.number)):
+                            features[f'{engine_name}_{key}'] = np.float32(value)
                         elif isinstance(value, bool):
-                            features[f'{engine_name}_{key}'] = float(value)
+                            # Convert boolean to float32 (0.0 or 1.0) for ML compatibility
+                            features[f'{engine_name}_{key}'] = np.float32(value)
                         elif isinstance(value, str):
                             # Try to convert string to numeric if possible
                             try:
-                                features[f'{engine_name}_{key}'] = float(value)
+                                features[f'{engine_name}_{key}'] = np.float32(value)
                             except (ValueError, TypeError):
-                                # Skip non-numeric strings
+                                # Skip non-numeric strings - they can't be used as ML features
                                 pass
                         elif isinstance(value, (list, tuple)) and len(value) > 0:
-                            if all(isinstance(x, (int, float)) for x in value):
+                            if all(isinstance(x, (int, float, np.number)) for x in value):
+                                # Extract first 5 values from arrays/lists as separate features
                                 for i, v in enumerate(value[:5]):  # Limit to first 5 values
-                                    features[f'{engine_name}_{key}_{i}'] = float(v)
+                                    features[f'{engine_name}_{key}_{i}'] = np.float32(v)
                 
                 return features
             
@@ -259,7 +316,7 @@ class FeatureExtractor:
             print(f"Warning: Error calling {engine_name} engine on {image_path}: {e}")
             return {}
     
-    def extract_features(self, image_path: str) -> Dict[str, float]:
+    def extract_features(self, image_path: str) -> Dict[str, np.number]:
         """
         Extract all features from an image.
         
@@ -267,7 +324,7 @@ class FeatureExtractor:
             image_path: Path to the image file
             
         Returns:
-            Dictionary of feature names and values
+            Dictionary of feature names and numpy values
         """
         features = {}
         
@@ -281,6 +338,26 @@ class FeatureExtractor:
             features.update(engine_features)
         
         return features
+    
+    def to_python_types(self, features: Dict[str, np.number]) -> Dict[str, float]:
+        """
+        Convert numpy features to Python types for serialization.
+        
+        Use this method when you need to:
+        - Serialize features to JSON (JSON doesn't support numpy types)
+        - Send features via REST APIs (which expect Python types)
+        - Store features in databases that don't support numpy types
+        
+        Note: This converts np.float32 to Python float (float64), increasing memory usage.
+        Only use when serialization is required, not for ML training/inference.
+        
+        Args:
+            features: Dictionary with numpy feature values
+            
+        Returns:
+            Dictionary with Python float values (float64)
+        """
+        return {k: float(v) for k, v in features.items()}
     
     def extract_features_batch(self, image_paths: List[str]) -> pd.DataFrame:
         """
