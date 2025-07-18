@@ -16,6 +16,7 @@ class APISettings(BaseSettings):
     max_file_size: int = Field(default=10 * 1024 * 1024, env="MAX_FILE_SIZE")  # 10MB
     allowed_extensions: list[str] = Field(default=["jpg", "jpeg", "png"])
     cors_origins: list[str] = Field(default=["*"])
+    allowed_hosts: list[str] = Field(default=["*"])
     
     class Config:
         env_file = ".env"
@@ -150,4 +151,12 @@ class Settings:
 
 
 # Global settings instance
-settings = Settings()
+_settings = None
+
+
+def get_settings() -> Settings:
+    """Get global settings instance."""
+    global _settings
+    if _settings is None:
+        _settings = Settings()
+    return _settings

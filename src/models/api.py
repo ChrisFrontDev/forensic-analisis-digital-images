@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, Field, validator
-from fastapi import UploadFile
+# Note: UploadFile is imported in the route handlers where needed
 
 from .image import DetectionResult, TamperingType, DetectionMethod
 
