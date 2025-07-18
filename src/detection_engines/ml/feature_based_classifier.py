@@ -237,6 +237,15 @@ class FeatureExtractor:
                     for key, value in result.additional_info.items():
                         if isinstance(value, (int, float)):
                             features[f'{engine_name}_{key}'] = float(value)
+                        elif isinstance(value, bool):
+                            features[f'{engine_name}_{key}'] = float(value)
+                        elif isinstance(value, str):
+                            # Try to convert string to numeric if possible
+                            try:
+                                features[f'{engine_name}_{key}'] = float(value)
+                            except (ValueError, TypeError):
+                                # Skip non-numeric strings
+                                pass
                         elif isinstance(value, (list, tuple)) and len(value) > 0:
                             if all(isinstance(x, (int, float)) for x in value):
                                 for i, v in enumerate(value[:5]):  # Limit to first 5 values

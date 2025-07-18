@@ -160,7 +160,13 @@ class DataAugmentation:
         
         for _ in range(self.augmentation_factor):
             # Randomly select and apply transformations
-            num_transforms = random.randint(1, 3)
+            max_transforms = min(len(self.transforms), 3)
+            if max_transforms == 0:
+                # If no transforms available, return original image
+                augmented_images.append(image.copy())
+                continue
+            
+            num_transforms = random.randint(1, max_transforms)
             selected_transforms = random.sample(self.transforms, num_transforms)
             
             augmented = image.copy()

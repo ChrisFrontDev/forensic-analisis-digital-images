@@ -170,12 +170,11 @@ class TestFeatureBasedClassifier:
         """Test basic training functionality."""
         all_paths, all_labels = temp_dataset
         
-        # Split data
-        split_idx = len(all_paths) // 2
-        train_paths = all_paths[:split_idx]
-        train_labels = all_labels[:split_idx]
-        val_paths = all_paths[split_idx:]
-        val_labels = all_labels[split_idx:]
+        # Split data ensuring both classes in both splits
+        train_paths = all_paths[::2]  # Take every other image
+        train_labels = all_labels[::2]
+        val_paths = all_paths[1::2]   # Take the remaining images
+        val_labels = all_labels[1::2]
         
         # Configure for fast training
         ml_config = MLConfig(
@@ -200,12 +199,11 @@ class TestFeatureBasedClassifier:
         """Test prediction functionality."""
         all_paths, all_labels = temp_dataset
         
-        # Quick training setup
-        split_idx = len(all_paths) // 2
-        train_paths = all_paths[:split_idx]
-        train_labels = all_labels[:split_idx]
-        val_paths = all_paths[split_idx:]
-        val_labels = all_labels[split_idx:]
+        # Quick training setup ensuring both classes in both splits
+        train_paths = all_paths[::2]  # Take every other image
+        train_labels = all_labels[::2]
+        val_paths = all_paths[1::2]   # Take the remaining images
+        val_labels = all_labels[1::2]
         
         ml_config = MLConfig(
             models=['random_forest'],
@@ -229,12 +227,11 @@ class TestFeatureBasedClassifier:
         """Test model evaluation."""
         all_paths, all_labels = temp_dataset
         
-        # Quick training setup
-        split_idx = len(all_paths) // 2
-        train_paths = all_paths[:split_idx]
-        train_labels = all_labels[:split_idx]
-        val_paths = all_paths[split_idx:]
-        val_labels = all_labels[split_idx:]
+        # Quick training setup ensuring both classes in both splits
+        train_paths = all_paths[::2]  # Take every other image
+        train_labels = all_labels[::2]
+        val_paths = all_paths[1::2]   # Take the remaining images
+        val_labels = all_labels[1::2]
         
         ml_config = MLConfig(
             models=['random_forest'],
@@ -260,11 +257,11 @@ class TestFeatureBasedClassifier:
         """Test ensemble model training."""
         all_paths, all_labels = temp_dataset
         
-        split_idx = len(all_paths) // 2
-        train_paths = all_paths[:split_idx]
-        train_labels = all_labels[:split_idx]
-        val_paths = all_paths[split_idx:]
-        val_labels = all_labels[split_idx:]
+        # Ensure both classes are in both splits by interleaving
+        train_paths = all_paths[::2]  # Take every other image
+        train_labels = all_labels[::2]
+        val_paths = all_paths[1::2]   # Take the remaining images
+        val_labels = all_labels[1::2]
         
         ml_config = MLConfig(
             models=['random_forest', 'logistic_regression'],
@@ -287,11 +284,11 @@ class TestFeatureBasedClassifier:
         """Test model saving and loading."""
         all_paths, all_labels = temp_dataset
         
-        split_idx = len(all_paths) // 2
-        train_paths = all_paths[:split_idx]
-        train_labels = all_labels[:split_idx]
-        val_paths = all_paths[split_idx:]
-        val_labels = all_labels[split_idx:]
+        # Ensure both classes in both splits
+        train_paths = all_paths[::2]  # Take every other image
+        train_labels = all_labels[::2]
+        val_paths = all_paths[1::2]   # Take the remaining images
+        val_labels = all_labels[1::2]
         
         ml_config = MLConfig(
             models=['random_forest'],
@@ -325,11 +322,11 @@ class TestFeatureBasedClassifier:
         """Test feature importance extraction."""
         all_paths, all_labels = temp_dataset
         
-        split_idx = len(all_paths) // 2
-        train_paths = all_paths[:split_idx]
-        train_labels = all_labels[:split_idx]
-        val_paths = all_paths[split_idx:]
-        val_labels = all_labels[split_idx:]
+        # Ensure both classes in both splits
+        train_paths = all_paths[::2]  # Take every other image
+        train_labels = all_labels[::2]
+        val_paths = all_paths[1::2]   # Take the remaining images
+        val_labels = all_labels[1::2]
         
         ml_config = MLConfig(
             models=['random_forest'],
