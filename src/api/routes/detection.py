@@ -306,14 +306,10 @@ async def process_single_image(
             raise ModelException("Result aggregator not available", "result_aggregator")
         
         # Load and preprocess image
-        image_loader = ImageLoader()
         preprocessor = PreProcessor()
         
-        # Load image
-        image_data = image_loader.load_image(image_path)
-        
-        # Preprocess image
-        processed_image = preprocessor.preprocess(image_data)
+        # Load and preprocess image in one step
+        processed_image = preprocessor.process_from_file(image_path)
         
         # Convert detection methods from DetectionMethod enum to string list for feature extractor
         selected_engines = None
@@ -361,7 +357,7 @@ async def process_single_image(
             processing_info={
                 "processing_time": processing_time,
                 "methods_used": [m.value for m in (detection_request.methods or [])],
-                "image_size": f"{processed_image.size[0]}x{processed_image.size[1]}",
+                "image_size": f"{processed_image.metadata.width}x{processed_image.metadata.height}",
                 "file_size": os.path.getsize(image_path)
             }
         )
