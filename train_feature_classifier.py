@@ -37,18 +37,21 @@ def load_dataset(valid_dir="dataset/valids", fraud_dir="dataset/fraudes", max_pe
     return valid_images, fraud_images
 
 def split_data(valid_images, fraud_images, train_ratio=0.7):
-    """Split data into train/validation sets."""
+    """Split data into train/validation sets with stratified splitting."""
+    from sklearn.model_selection import train_test_split
+    
     # Combine and create labels
     all_paths = valid_images + fraud_images
     all_labels = [0] * len(valid_images) + [1] * len(fraud_images)
     
-    # Simple split (in practice, you'd want stratified splitting)
-    split_idx = int(len(all_paths) * train_ratio)
-    
-    train_paths = all_paths[:split_idx]
-    train_labels = all_labels[:split_idx]
-    val_paths = all_paths[split_idx:]
-    val_labels = all_labels[split_idx:]
+    # Stratified split to maintain class balance
+    train_paths, val_paths, train_labels, val_labels = train_test_split(
+        all_paths, 
+        all_labels, 
+        train_size=train_ratio,
+        stratify=all_labels,  # This ensures balanced splits
+        random_state=42
+    )
     
     return train_paths, train_labels, val_paths, val_labels
 

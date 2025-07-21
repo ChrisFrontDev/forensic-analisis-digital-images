@@ -85,6 +85,9 @@ from ..traditional.jpeg_ghost_detector import JPEGGhostDetector
 from ..traditional.lighting_detector import LightingAnalyzer
 from ..traditional.cfa_analyzer import CFAAnalyzer
 
+# Import image loading utilities
+from ...utils.image_loader import ImageLoader
+
 
 @dataclass
 class FeatureExtractionConfig:
@@ -148,6 +151,7 @@ class FeatureExtractor:
             config: Feature extraction configuration
         """
         self.config = config
+        self.image_loader = ImageLoader()
         self._initialize_engines()
     
     def _initialize_engines(self) -> None:
@@ -266,9 +270,25 @@ class FeatureExtractor:
             if engine is None:
                 return {}
             
-            # Call the engine's analyze method
+            # Load image data
+            try:
+                image_data = self.image_loader.load_from_file(image_path, validate=False)
+            except Exception as e:
+                print(f"{engine_name.title()} analysis failed: Failed to load image: {str(e)}")
+                return {}
+            
+            # Call the engine's analyze method with appropriate data type
             if hasattr(engine, 'analyze'):
-                result = engine.analyze(image_path)
+                if engine_name == 'metadata':
+                    # Metadata analyzer expects ImageMetadata
+                    result = engine.analyze(image_data.metadata)
+                elif engine_name in ['ela', 'jpeg_ghost']:
+                    # ELA and JPEG ghost detectors need image format information
+                    image_format = 'JPEG' if image_data.metadata.format.name == 'JPEG' else 'PNG'
+                    result = engine.analyze(image_data.image_array, image_format)
+                else:
+                    # All other engines expect only numpy arrays
+                    result = engine.analyze(image_data.image_array)
                 
                 # Extract numerical features from the result
                 features = {}
@@ -313,7 +333,7 @@ class FeatureExtractor:
             return {}
             
         except Exception as e:
-            print(f"Warning: Error calling {engine_name} engine on {image_path}: {e}")
+            print(f"{engine_name.title()} analysis failed: {str(e)}")
             return {}
     
     def extract_features(self, image_path: str) -> Dict[str, np.number]:
