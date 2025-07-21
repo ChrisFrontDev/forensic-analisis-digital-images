@@ -132,10 +132,10 @@ pip install -e ".[dev]"
 
 ## 📚 Documentation
 
-- **[Quick Start Guide](QUICK_START.md)** - Get running in 30 seconds
-- **[Complete Inference Guide](INFERENCE_GUIDE.md)** - API usage and inference
-- **[Configuration Guide](CONFIGURATION.md)** - Environment variables and settings
-- **[Deployment Guide](DEPLOYMENT.md)** - Production deployment options
+- **[Quick Start Guide](docs/QUICK_START.md)** - Get running in 30 seconds
+- **[Complete Inference Guide](docs/INFERENCE_GUIDE.md)** - API usage and inference
+- **[Configuration Guide](docs/CONFIGURATION.md)** - Environment variables and settings
+- **[Deployment Guide](docs/DEPLOYMENT.md)** - Production deployment options
 - **[API Documentation](http://localhost:8000/docs)** - Interactive API docs (when server is running)
 
 ## 🏗️ Project Structure
@@ -433,7 +433,7 @@ export MODEL_CACHE_DIR=./models
 ### Configuration Files
 - `src/config/settings.py`: Main configuration
 - Model-specific configs in training scripts
-- See [CONFIGURATION.md](CONFIGURATION.md) for complete details
+- See [CONFIGURATION.md](docs/CONFIGURATION.md) for complete details
 
 ### Supported Image Formats
 - JPEG (.jpg, .jpeg)
@@ -563,9 +563,9 @@ mypy src/
 ## 📞 Support
 
 For questions, issues, or contributions:
-- **Documentation**: See [INFERENCE_GUIDE.md](INFERENCE_GUIDE.md) for API usage
-- **Configuration**: See [CONFIGURATION.md](CONFIGURATION.md) for setup
-- **Deployment**: See [DEPLOYMENT.md](DEPLOYMENT.md) for production
+- **Documentation**: See [INFERENCE_GUIDE.md](docs/INFERENCE_GUIDE.md) for API usage
+- **Configuration**: See [CONFIGURATION.md](docs/CONFIGURATION.md) for setup
+- **Deployment**: See [DEPLOYMENT.md](docs/DEPLOYMENT.md) for production
 - **API Docs**: http://localhost:8000/docs (when server is running)
 - **Health Check**: http://localhost:8000/health/check
 - **Test Scripts**: Run `python test_inference.py` for comprehensive testing
