@@ -133,12 +133,12 @@ class LightingAnalyzer:
             
             return DetectionScore(
                 method=DetectionMethod.LIGHTING_ANALYSIS,
-                confidence=confidence,
-                tampering_probability=tampering_probability,
+                confidence=float(confidence),
+                tampering_probability=float(tampering_probability),
                 detected_regions=suspicious_regions[:12] if suspicious_regions else None,
-                processing_time=processing_time,
+                processing_time=float(processing_time),
                 additional_info={
-                    'overall_anomaly_score': overall_anomaly_score,
+                    'overall_anomaly_score': float(overall_anomaly_score),
                     'analysis_results': analysis_results,
                     'window_size': self.window_size,
                     'threshold': self.threshold,
@@ -160,7 +160,7 @@ class LightingAnalyzer:
                 confidence=0.0,
                 tampering_probability=0.0,
                 detected_regions=None,
-                processing_time=processing_time,
+                processing_time=float(processing_time),
                 additional_info={
                     'error': str(e),
                     'status': 'failed'

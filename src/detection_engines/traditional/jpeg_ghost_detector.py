@@ -121,8 +121,8 @@ class JPEGGhostDetector:
                     'num_suspicious_blocks': quantization_analysis.get('num_suspicious_blocks', 0),
                     'compression_history': compression_history,
                     'num_ghost_regions': len(ghost_analysis.get('ghost_regions', [])),
-                    'double_compression_detected': compression_score > self.compression_threshold,
-                    'ghost_artifacts_detected': ghost_score > self.ghost_threshold,
+                    'double_compression_detected': bool(compression_score > self.compression_threshold),
+                    'ghost_artifacts_detected': bool(ghost_score > self.ghost_threshold),
                     'primary_quality_estimate': compression_history.get('primary_quality'),
                     'secondary_quality_estimate': compression_history.get('secondary_quality')
                 }

@@ -290,9 +290,8 @@ class FeatureExtractor:
             if engine_name == 'metadata':
                 # Metadata analyzer takes ImageMetadata
                 result = engine.analyze(image_data.metadata)
-            elif engine_name in ['ela', 'statistical', 'copy_move', 'prnu', 'wavelet', 
-                               'resampling', 'jpeg_ghost', 'lighting', 'cfa']:
-                # These engines take image array and optional format
+            elif engine_name in ['ela', 'jpeg_ghost']:
+                # These engines take image array and image format
                 if image_data.image_array is None:
                     logger.warning(f"No image array available for {engine_name}")
                     return None
@@ -301,6 +300,20 @@ class FeatureExtractor:
                 image_format = image_data.metadata.format.value.upper()
                 
                 result = engine.analyze(image_data.image_array, image_format)
+            elif engine_name == 'prnu':
+                # PRNU analyzer takes image array and optional reference PRNU (not format)
+                if image_data.image_array is None:
+                    logger.warning(f"No image array available for {engine_name}")
+                    return None
+                
+                result = engine.analyze(image_data.image_array)
+            elif engine_name in ['statistical', 'copy_move', 'wavelet', 'resampling', 'lighting', 'cfa']:
+                # These engines only take image array
+                if image_data.image_array is None:
+                    logger.warning(f"No image array available for {engine_name}")
+                    return None
+                
+                result = engine.analyze(image_data.image_array)
             else:
                 logger.warning(f"Unknown engine type: {engine_name}")
                 return None

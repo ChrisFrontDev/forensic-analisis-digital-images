@@ -111,7 +111,34 @@ class DetectionScore(BaseModel):
     def validate_probabilities(cls, v):
         if not 0.0 <= v <= 1.0:
             raise ValueError('Probability values must be between 0.0 and 1.0')
-        return v
+        return float(v)  # Ensure native Python float
+    
+    @validator('processing_time')
+    def validate_processing_time(cls, v):
+        return float(v)  # Ensure native Python float
+    
+    @validator('additional_info')
+    def validate_additional_info(cls, v):
+        """Convert any numpy types in additional_info to native Python types."""
+        if v is None:
+            return v
+        
+        def convert_numpy_types(obj):
+            """Recursively convert numpy types to Python native types."""
+            import numpy as np
+            
+            if isinstance(obj, np.number):
+                return obj.item()  # Convert numpy scalar to Python type
+            elif isinstance(obj, np.ndarray):
+                return obj.tolist()  # Convert numpy array to Python list
+            elif isinstance(obj, dict):
+                return {k: convert_numpy_types(v) for k, v in obj.items()}
+            elif isinstance(obj, (list, tuple)):
+                return [convert_numpy_types(item) for item in obj]
+            else:
+                return obj
+        
+        return convert_numpy_types(v)
 
 
 class DetectionResult(BaseModel):

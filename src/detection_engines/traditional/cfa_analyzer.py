@@ -119,12 +119,12 @@ class CFAAnalyzer:
             
             return DetectionScore(
                 method=DetectionMethod.CFA_ANALYSIS,
-                confidence=confidence,
-                tampering_probability=tampering_probability,
+                confidence=float(confidence),
+                tampering_probability=float(tampering_probability),
                 detected_regions=suspicious_regions[:10] if suspicious_regions else None,
-                processing_time=processing_time,
+                processing_time=float(processing_time),
                 additional_info={
-                    'overall_anomaly_score': overall_anomaly_score,
+                    'overall_anomaly_score': float(overall_anomaly_score),
                     'analysis_results': analysis_results,
                     'block_size': self.block_size,
                     'threshold': self.threshold,

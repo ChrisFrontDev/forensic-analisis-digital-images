@@ -165,12 +165,12 @@ class ResultAggregator:
             # Create final result
             result = DetectionResult(
                 image_id=image_id,
-                is_tampered=is_tampered,
-                overall_confidence=overall_confidence,
+                is_tampered=bool(is_tampered),  # Ensure native Python bool
+                overall_confidence=float(overall_confidence),  # Ensure native Python float
                 tampering_type=tampering_type,
-                tampering_probability=tampering_probability,
+                tampering_probability=float(tampering_probability),  # Ensure native Python float
                 method_scores=list(valid_scores.values()),
-                processing_time=total_processing_time,
+                processing_time=float(total_processing_time),  # Ensure native Python float
                 model_version=model_version,
                 detected_regions=detected_regions,
                 confidence_breakdown=confidence_breakdown
@@ -395,7 +395,8 @@ class ResultAggregator:
         if self.config.resolve_conflicts:
             is_tampered = self._resolve_conflicts(valid_scores, is_tampered, threshold)
         
-        return is_tampered
+        # Ensure we return a native Python bool, not numpy.bool
+        return bool(is_tampered)
     
     def _resolve_conflicts(
         self,

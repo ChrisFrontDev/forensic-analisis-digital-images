@@ -1,0 +1,44 @@
+INFO:     Will watch for changes in these directories: ['/Users/christian/Developer/legitimuz/forensic-analisis-digital-images']
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [98523] using WatchFiles
+Starting ID Tampering Detection API Server...
+Server will be available at: http://0.0.0.0:8000
+API documentation will be available at: http://localhost:8000/docs
+INFO:     Started server process [98542]
+INFO:     Waiting for application startup.
+2025-07-21 18:52:18,861 - src.api.main - INFO - Starting ID Tampering Detection API
+2025-07-21 18:52:20,135 - src.api.main - INFO - Ensemble predictor loaded successfully
+2025-07-21 18:52:20,135 - src.processing.feature_extractor - INFO - Initializing detection engines: ['ela', 'metadata', 'statistical', 'copy_move', 'prnu', 'wavelet', 'resampling', 'jpeg_ghost', 'lighting', 'cfa']
+2025-07-21 18:52:20,135 - src.processing.feature_extractor - INFO - Initialized 10 detection engines
+2025-07-21 18:52:20,136 - src.api.main - INFO - Feature extractor initialized successfully
+2025-07-21 18:52:20,136 - src.api.main - INFO - Result aggregator initialized successfully
+2025-07-21 18:52:20,136 - src.api.main - INFO - Models initialized successfully
+INFO:     Application startup complete.
+2025-07-21 18:53:40,679 - src.api.middleware - INFO - Request started - ID: unknown, Method: POST, URL: http://localhost:8000/detect/, Client: 127.0.0.1
+2025-07-21 18:53:40,682 - src.api.routes.detection - INFO - Processing image: test_image.png (284 bytes)
+2025-07-21 18:53:40,683 - src.processing.preprocessor - INFO - Processing image from file: /var/folders/h7/2w79tjyn2pv05mjl0drqklrr0000gw/T/tmp6lq_i6xl.png
+2025-07-21 18:53:40,683 - src.processing.preprocessor - INFO - Processing image from bytes: tmp6lq_i6xl.png
+2025-07-21 18:53:40,701 - src.processing.preprocessor - WARNING - Image has very low contrast: 0.00
+2025-07-21 18:53:40,701 - src.processing.preprocessor - INFO - Successfully processed image: tmp6lq_i6xl.png
+2025-07-21 18:53:40,702 - src.processing.feature_extractor - INFO - Extracting features using engines: ['ela', 'metadata', 'statistical', 'copy_move', 'prnu', 'wavelet', 'resampling', 'jpeg_ghost', 'lighting', 'cfa']
+2025-07-21 18:53:40,702 - src.detection_engines.traditional.ela_detector - WARNING - ELA is most effective on JPEG images, got PNG
+2025-07-21 18:53:40,777 - src.detection_engines.traditional.jpeg_ghost_detector - WARNING - JPEG ghost detection is most effective on JPEG images, got PNG
+/Users/christian/Developer/legitimuz/forensic-analisis-digital-images/.venv/lib/python3.12/site-packages/skimage/transform/radon_transform.py:74: UserWarning: Radon transform: image must be zero outside the reconstruction circle
+  warn(
+/Users/christian/Developer/legitimuz/forensic-analisis-digital-images/src/detection_engines/traditional/statistical_detector.py:448: RuntimeWarning: Precision loss occurred in moment calculation due to catastrophic cancellation. This occurs when the data are nearly identical. Results may be unreliable.
+  skewness = stats.skew(block.flatten())
+/Users/christian/Developer/legitimuz/forensic-analisis-digital-images/src/detection_engines/traditional/statistical_detector.py:449: RuntimeWarning: Precision loss occurred in moment calculation due to catastrophic cancellation. This occurs when the data are nearly identical. Results may be unreliable.
+  kurtosis = stats.kurtosis(block.flatten())
+/Users/christian/Developer/legitimuz/forensic-analisis-digital-images/.venv/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:3065: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+2025-07-21 18:53:41,023 - src.detection_engines.traditional.resampling_detector - ERROR - Interpolation artifact detection failed: OpenCV(4.11.0) /Users/xperience/GHA-Actions-OpenCV/_work/opencv-python/opencv-python/opencv/modules/imgproc/src/filter.simd.hpp:3252: error: (-213:The function/feature is not implemented) Unsupported combination of source format (=5), and destination format (=6) in function 'getLinearFilter'
+
+2025-07-21 18:53:41,023 - src.detection_engines.traditional.resampling_detector - ERROR - Region identification failed: OpenCV(4.11.0) /Users/xperience/GHA-Actions-OpenCV/_work/opencv-python/opencv-python/opencv/modules/imgproc/src/filter.simd.hpp:3252: error: (-213:The function/feature is not implemented) Unsupported combination of source format (=5), and destination format (=6) in function 'getLinearFilter'
+
+2025-07-21 18:53:41,024 - src.processing.feature_extractor - INFO - Feature extraction completed in 0.32s
+2025-07-21 18:53:41,024 - src.processing.result_aggregator - INFO - Aggregating results from 10 engines
+2025-07-21 18:53:41,024 - src.processing.result_aggregator - INFO - Filtered to 10 valid scores from 10 total
+2025-07-21 18:53:41,024 - src.processing.result_aggregator - INFO - Aggregation completed: tampered=True, confidence=0.484
+2025-07-21 18:53:41,024 - src.api.routes.detection - INFO - Image processed successfully: tampered=True, confidence=0.484, time=0.34s
+2025-07-21 18:53:41,025 - src.api.middleware - INFO - Request completed - ID: unknown, Status: 200, Processing time: 0.346s
+INFO:     127.0.0.1:57206 - "POST /detect/ HTTP/1.1" 200 OK
