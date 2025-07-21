@@ -310,68 +310,97 @@ class StatisticalAnalyzer:
             return {'score': 0.0, 'regions': [], 'error': str(e)}
     
     def _analyze_texture_inconsistencies(self, image: np.ndarray) -> Dict[str, Any]:
-        """Analyze texture patterns for inconsistencies."""
+        """Analyze texture patterns for inconsistencies with optimized performance."""
         try:
-            # Calculate Local Binary Pattern (LBP) for texture analysis
-            def calculate_lbp(img, radius=1, n_points=8):
-                """Calculate Local Binary Pattern."""
-                h, w = img.shape
-                lbp = np.zeros_like(img)
-                
-                for i in range(radius, h - radius):
-                    for j in range(radius, w - radius):
-                        center = img[i, j]
-                        binary_string = ''
-                        
-                        # Sample points around the center
-                        for k in range(n_points):
-                            angle = 2 * np.pi * k / n_points
-                            x = int(i + radius * np.cos(angle))
-                            y = int(j + radius * np.sin(angle))
-                            
-                            if 0 <= x < h and 0 <= y < w:
-                                binary_string += '1' if img[x, y] >= center else '0'
-                            else:
-                                binary_string += '0'
-                        
-                        lbp[i, j] = int(binary_string, 2)
-                
-                return lbp
-            
-            # Calculate LBP
-            lbp_image = calculate_lbp(image)
-            
-            # Analyze texture consistency using blocks
             h, w = image.shape
             block_size = self.window_size * 3
+            
+            # Adaptive sampling for large images
+            step_size = block_size // 2  # Default overlap
+            if h * w > 500 * 500:  # For large images
+                step_size = block_size  # No overlap
+            if h * w > 1000 * 1000:  # For very large images
+                step_size = block_size * 2  # Sample sparsely
+            
+            # Pre-compute gradients for the entire image (more efficient)
+            grad_x = cv2.Sobel(image, cv2.CV_64F, 1, 0, ksize=3)
+            grad_y = cv2.Sobel(image, cv2.CV_64F, 0, 1, ksize=3)
+            gradient_magnitude = np.sqrt(grad_x**2 + grad_y**2)
+            
             texture_stats = []
             regions = []
             
-            for y in range(0, h - block_size, block_size // 2):
-                for x in range(0, w - block_size, block_size // 2):
-                    block = lbp_image[y:y+block_size, x:x+block_size]
+            # Skip expensive LBP calculation for very large images
+            if h * w > 800 * 800:
+                # Use simplified texture analysis for large images
+                for y in range(0, h - block_size, int(step_size)):
+                    for x in range(0, w - block_size, int(step_size)):
+                        block = image[y:y+block_size, x:x+block_size]
+                        
+                        # Calculate texture statistics using faster methods
+                        hist, _ = np.histogram(block, bins=16, range=(0, 256))  # Reduced bins
+                        hist_normalized = hist / (np.sum(hist) + 1e-10)
+                        
+                        # Texture entropy
+                        texture_entropy = -np.sum(hist_normalized * np.log2(hist_normalized + 1e-10))
+                        
+                        # Texture uniformity
+                        texture_uniformity = np.sum(hist_normalized ** 2)
+                        
+                        # Texture contrast (pre-computed)
+                        texture_contrast = np.mean(gradient_magnitude[y:y+block_size, x:x+block_size])
+                        
+                        texture_stats.append({
+                            'x': x, 'y': y,
+                            'entropy': texture_entropy,
+                            'uniformity': texture_uniformity,
+                            'contrast': texture_contrast
+                        })
+            else:
+                # Calculate simplified LBP for smaller images
+                def calculate_fast_lbp(img):
+                    """Calculate simplified LBP using vectorized operations."""
+                    h, w = img.shape
+                    lbp = np.zeros_like(img, dtype=np.uint8)
                     
-                    # Calculate texture statistics
-                    hist, _ = np.histogram(block, bins=32, range=(0, 256))
-                    hist_normalized = hist / (np.sum(hist) + 1e-10)
+                    # Use simple 3x3 neighborhood (faster)
+                    for dy in [-1, 0, 1]:
+                        for dx in [-1, 0, 1]:
+                            if dy == 0 and dx == 0:
+                                continue
+                            
+                            # Shift image and compare
+                            shifted = np.roll(np.roll(img, dy, axis=0), dx, axis=1)
+                            lbp += (shifted >= img).astype(np.uint8)
                     
-                    # Texture entropy
-                    texture_entropy = -np.sum(hist_normalized * np.log2(hist_normalized + 1e-10))
-                    
-                    # Texture uniformity
-                    texture_uniformity = np.sum(hist_normalized ** 2)
-                    
-                    # Texture contrast (using gradient)
-                    grad_x = cv2.Sobel(image[y:y+block_size, x:x+block_size], cv2.CV_64F, 1, 0, ksize=3)
-                    grad_y = cv2.Sobel(image[y:y+block_size, x:x+block_size], cv2.CV_64F, 0, 1, ksize=3)
-                    texture_contrast = np.mean(np.sqrt(grad_x**2 + grad_y**2))
-                    
-                    texture_stats.append({
-                        'x': x, 'y': y,
-                        'entropy': texture_entropy,
-                        'uniformity': texture_uniformity,
-                        'contrast': texture_contrast
-                    })
+                    return lbp
+                
+                # Calculate simplified LBP
+                lbp_image = calculate_fast_lbp(image)
+                
+                for y in range(0, h - block_size, int(step_size)):
+                    for x in range(0, w - block_size, int(step_size)):
+                        block = lbp_image[y:y+block_size, x:x+block_size]
+                        
+                        # Calculate texture statistics
+                        hist, _ = np.histogram(block, bins=16, range=(0, 256))  # Reduced bins
+                        hist_normalized = hist / (np.sum(hist) + 1e-10)
+                        
+                        # Texture entropy
+                        texture_entropy = -np.sum(hist_normalized * np.log2(hist_normalized + 1e-10))
+                        
+                        # Texture uniformity
+                        texture_uniformity = np.sum(hist_normalized ** 2)
+                        
+                        # Texture contrast (pre-computed)
+                        texture_contrast = np.mean(gradient_magnitude[y:y+block_size, x:x+block_size])
+                        
+                        texture_stats.append({
+                            'x': x, 'y': y,
+                            'entropy': texture_entropy,
+                            'uniformity': texture_uniformity,
+                            'contrast': texture_contrast
+                        })
             
             if not texture_stats:
                 return {'score': 0.0, 'regions': []}
@@ -430,34 +459,65 @@ class StatisticalAnalyzer:
             return {'score': 0.0, 'regions': [], 'error': str(e)}
     
     def _analyze_local_statistics(self, image: np.ndarray) -> Dict[str, Any]:
-        """Analyze local statistical properties."""
+        """Analyze local statistical properties with optimized performance."""
         try:
             h, w = image.shape
             block_size = self.window_size
+            
+            # Adaptive sampling for large images
+            step_size = block_size // 2  # Default overlap
+            if h * w > 500 * 500:  # For large images
+                step_size = block_size  # No overlap
+            if h * w > 1000 * 1000:  # For very large images
+                step_size = block_size * 2  # Sample sparsely
+            
             local_stats = []
             regions = []
             
+            # Pre-convert image to float32 to avoid repeated conversions
+            image_float = image.astype(np.float32)
+            
             # Calculate local statistics for each block
-            for y in range(0, h - block_size, block_size // 2):
-                for x in range(0, w - block_size, block_size // 2):
-                    block = image[y:y+block_size, x:x+block_size].astype(np.float32)
+            for y in range(0, h - block_size, step_size):
+                for x in range(0, w - block_size, step_size):
+                    block = image_float[y:y+block_size, x:x+block_size]
                     
-                    # Calculate various statistical measures
-                    mean_val = np.mean(block)
-                    std_val = np.std(block)
-                    skewness = stats.skew(block.flatten())
-                    kurtosis = stats.kurtosis(block.flatten())
+                    # Calculate basic statistical measures efficiently
+                    block_flat = block.ravel()  # Faster than flatten()
+                    mean_val = np.mean(block_flat)
+                    variance = np.var(block_flat)
+                    std_val = np.sqrt(variance)  # Avoid duplicate calculation
                     
-                    # Calculate local variance
-                    variance = np.var(block)
+                    # Calculate skewness and kurtosis with precision handling
+                    if std_val < 1e-10:  # Very low variance threshold
+                        # For nearly uniform blocks, set moments to neutral values
+                        skewness = 0.0
+                        kurtosis = 0.0
+                    else:
+                        # Use warning suppression for known precision issues
+                        with np.errstate(all='ignore'):
+                            try:
+                                skewness = stats.skew(block_flat)
+                                kurtosis = stats.kurtosis(block_flat)
+                                
+                                # Handle NaN or infinite values
+                                if not np.isfinite(skewness):
+                                    skewness = 0.0
+                                if not np.isfinite(kurtosis):
+                                    kurtosis = 0.0
+                                    
+                            except (RuntimeWarning, FloatingPointError):
+                                # Fallback for precision issues
+                                skewness = 0.0
+                                kurtosis = 0.0
                     
                     local_stats.append({
                         'x': x, 'y': y,
-                        'mean': mean_val,
-                        'std': std_val,
-                        'variance': variance,
-                        'skewness': skewness,
-                        'kurtosis': kurtosis
+                        'mean': float(mean_val),
+                        'std': float(std_val),
+                        'variance': float(variance),
+                        'skewness': float(skewness),
+                        'kurtosis': float(kurtosis)
                     })
             
             if not local_stats:
