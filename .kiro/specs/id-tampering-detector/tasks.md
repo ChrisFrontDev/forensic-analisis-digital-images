@@ -153,7 +153,7 @@
     - Implement health check endpoint for system monitoring
     - _Requirements: 3.1, 3.2, 3.4_
 
-  - [ ] 6.2 Implement single image detection endpoint
+  - [x] 6.2 Implement single image detection endpoint
     - Create POST /detect endpoint accepting image file uploads
     - Implement request processing pipeline integration
     - Add response formatting with confidence scores and tampering classification

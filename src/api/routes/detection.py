@@ -47,19 +47,29 @@ async def detect_tampering(
     
     try:
         # Validate file upload
-        file_info = await validate_file_upload(image)
-        logger.info(f"Processing image: {file_info.filename} ({file_info.file_size} bytes)")
+        try:
+            file_info = await validate_file_upload(image)
+            logger.info(f"Processing image: {file_info.filename} ({file_info.file_size} bytes)")
+        except Exception as e:
+            if "validation error" in str(e).lower() or "not allowed" in str(e).lower() or "exceeds maximum" in str(e).lower():
+                raise FileProcessingException(str(e))
+            raise
         
         # Parse detection methods
         selected_methods = parse_detection_methods(methods)
         
         # Create detection request
-        detection_request = DetectionRequest(
-            methods=selected_methods,
-            confidence_threshold=confidence_threshold,
-            include_regions=include_regions,
-            include_method_details=include_method_details
-        )
+        try:
+            detection_request = DetectionRequest(
+                methods=selected_methods,
+                confidence_threshold=confidence_threshold,
+                include_regions=include_regions,
+                include_method_details=include_method_details
+            )
+        except Exception as e:
+            if "validation error" in str(e).lower() or "Input should be" in str(e):
+                raise FileProcessingException(f"Invalid request parameters: {str(e)}")
+            raise
         
         # Save uploaded file temporarily
         temp_file_path = await save_uploaded_file(image)
@@ -192,21 +202,32 @@ async def detect_tampering_batch(
 
 async def validate_file_upload(file: UploadFile) -> FileUploadInfo:
     """Validate uploaded file."""
-    # Check file size
-    content = await file.read()
-    file_size = len(content)
-    
-    # Reset file pointer
-    await file.seek(0)
-    
-    # Create file info for validation
-    file_info = FileUploadInfo(
-        filename=file.filename or "unknown",
-        content_type=file.content_type or "unknown",
-        file_size=file_size
-    )
-    
-    return file_info
+    try:
+        # Check file size
+        content = await file.read()
+        file_size = len(content)
+        
+        # Reset file pointer
+        await file.seek(0)
+        
+        # Basic validation before creating FileUploadInfo
+        if file_size == 0:
+            raise FileProcessingException("Empty file not allowed")
+        
+        # Create file info for validation
+        file_info = FileUploadInfo(
+            filename=file.filename or "unknown",
+            content_type=file.content_type or "unknown",
+            file_size=file_size
+        )
+        
+        return file_info
+        
+    except Exception as e:
+        if isinstance(e, FileProcessingException):
+            raise
+        # Convert validation errors to FileProcessingException for proper HTTP status
+        raise FileProcessingException(f"File validation failed: {str(e)}")
 
 
 def parse_detection_methods(methods_str: Optional[str]) -> Optional[List[DetectionMethod]]:
@@ -215,8 +236,34 @@ def parse_detection_methods(methods_str: Optional[str]) -> Optional[List[Detecti
         return None
     
     try:
-        method_names = [name.strip().upper() for name in methods_str.split(",")]
-        return [DetectionMethod(name) for name in method_names if name]
+        method_names = [name.strip().lower() for name in methods_str.split(",")]
+        
+        # Map string names to DetectionMethod enum values
+        method_mapping = {
+            'error_level_analysis': DetectionMethod.ERROR_LEVEL_ANALYSIS,
+            'metadata_analysis': DetectionMethod.METADATA_ANALYSIS,
+            'statistical_analysis': DetectionMethod.STATISTICAL_ANALYSIS,
+            'copy_move_detection': DetectionMethod.COPY_MOVE_DETECTION,
+            'prnu_analysis': DetectionMethod.PRNU_ANALYSIS,
+            'wavelet_analysis': DetectionMethod.WAVELET_ANALYSIS,
+            'resampling_detection': DetectionMethod.RESAMPLING_DETECTION,
+            'jpeg_ghost_detection': DetectionMethod.JPEG_GHOST_DETECTION,
+            'lighting_analysis': DetectionMethod.LIGHTING_ANALYSIS,
+            'cfa_analysis': DetectionMethod.CFA_ANALYSIS,
+            'cnn_classifier': DetectionMethod.CNN_CLASSIFIER,
+            'traditional_ml': DetectionMethod.TRADITIONAL_ML,
+            'ensemble': DetectionMethod.ENSEMBLE
+        }
+        
+        parsed_methods = []
+        for name in method_names:
+            if name in method_mapping:
+                parsed_methods.append(method_mapping[name])
+            elif name:  # Only raise error for non-empty invalid names
+                raise ValueError(f"Unknown detection method: {name}")
+        
+        return parsed_methods if parsed_methods else None
+        
     except ValueError as e:
         raise FileProcessingException(f"Invalid detection method: {str(e)}")
 
@@ -268,11 +315,33 @@ async def process_single_image(
         # Preprocess image
         processed_image = preprocessor.preprocess(image_data)
         
+        # Convert detection methods from DetectionMethod enum to string list for feature extractor
+        selected_engines = None
+        if detection_request.methods:
+            # Map DetectionMethod enum values to engine names
+            method_to_engine = {
+                DetectionMethod.ERROR_LEVEL_ANALYSIS: 'ela',
+                DetectionMethod.METADATA_ANALYSIS: 'metadata',
+                DetectionMethod.STATISTICAL_ANALYSIS: 'statistical',
+                DetectionMethod.COPY_MOVE_DETECTION: 'copy_move',
+                DetectionMethod.PRNU_ANALYSIS: 'prnu',
+                DetectionMethod.WAVELET_ANALYSIS: 'wavelet',
+                DetectionMethod.RESAMPLING_DETECTION: 'resampling',
+                DetectionMethod.JPEG_GHOST_DETECTION: 'jpeg_ghost',
+                DetectionMethod.LIGHTING_ANALYSIS: 'lighting',
+                DetectionMethod.CFA_ANALYSIS: 'cfa'
+            }
+            selected_engines = [
+                method_to_engine.get(method)
+                for method in detection_request.methods
+                if method_to_engine.get(method)
+            ]
+        
         # Extract features using selected methods
         detection_scores = await asyncio.to_thread(
             feature_extractor.extract_features,
             processed_image,
-            methods=detection_request.methods
+            selected_engines=selected_engines
         )
         
         # Aggregate results
