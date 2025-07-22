@@ -103,7 +103,7 @@ class ResamplingDetector:
                 gray_image, fft_analysis, radon_analysis
             )
             
-            processing_time = time.time() - start_time
+            processing_time = max(0.0, time.time() - start_time)
             
             return DetectionScore(
                 method=DetectionMethod.RESAMPLING_DETECTION,
@@ -132,7 +132,7 @@ class ResamplingDetector:
             
         except Exception as e:
             logger.error(f"Resampling detection failed: {str(e)}")
-            processing_time = time.time() - start_time
+            processing_time = max(0.0, time.time() - start_time)
             
             return DetectionScore(
                 method=DetectionMethod.RESAMPLING_DETECTION,
@@ -303,7 +303,7 @@ class ResamplingDetector:
         """
         try:
             # Calculate second derivatives to detect interpolation smoothing
-            laplacian = cv2.Laplacian(image, cv2.CV_64F)
+            laplacian = cv2.Laplacian(image.astype(np.uint8), cv2.CV_64F).astype(np.float32)
             
             # Analyze local variance patterns
             variance_map = self._calculate_local_variance(image)
@@ -954,7 +954,7 @@ class ResamplingDetector:
                     )
                     
                     # Check for interpolation artifacts
-                    block_laplacian = cv2.Laplacian(block, cv2.CV_64F)
+                    block_laplacian = cv2.Laplacian(block.astype(np.uint8), cv2.CV_64F).astype(np.float32)
                     local_smoothness = np.mean(np.abs(block_laplacian))
                     
                     # Combine scores

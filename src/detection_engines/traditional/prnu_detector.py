@@ -106,7 +106,7 @@ class PRNUAnalyzer:
                 noise_analysis, len(inconsistent_regions) if inconsistent_regions else 0
             )
             
-            processing_time = time.time() - start_time
+            processing_time = max(0.0, time.time() - start_time)
             
             return DetectionScore(
                 method=DetectionMethod.PRNU_ANALYSIS,
@@ -130,7 +130,7 @@ class PRNUAnalyzer:
             
         except Exception as e:
             logger.error(f"PRNU analysis failed: {str(e)}")
-            processing_time = time.time() - start_time
+            processing_time = max(0.0, time.time() - start_time)
             
             return DetectionScore(
                 method=DetectionMethod.PRNU_ANALYSIS,
