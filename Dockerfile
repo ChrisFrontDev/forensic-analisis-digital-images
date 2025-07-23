@@ -26,5 +26,5 @@ RUN pip install torch torchvision torchaudio --index-url https://download.pytorc
 # Expose port
 EXPOSE 8000
 
-# Run the application
-CMD ["python", "run_server_production.py"] 
+# Run the application (development server with auto-reload)
+CMD ["python", "run_server.py"] 

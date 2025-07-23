@@ -4,11 +4,13 @@ services:
     ports:
       - "8000:8000"
     volumes:
+      - ./src:/app/src:rw
       - ./models:/app/models
       - ./dataset:/app/dataset
       - ./logs:/app/logs
     environment:
       - NVIDIA_VISIBLE_DEVICES=all
+      - DEBUG=true
     deploy:
       resources:
         reservations:
