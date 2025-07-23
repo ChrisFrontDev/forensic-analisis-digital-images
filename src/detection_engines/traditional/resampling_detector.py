@@ -214,9 +214,26 @@ class ResamplingDetector:
             Dictionary with Radon transform analysis results
         """
         try:
+            # Validate image dimensions for Radon transform
+            if image.shape[0] < 10 or image.shape[1] < 10:
+                logger.warning(f"Image too small for Radon analysis: {image.shape}")
+                return {
+                    "rotation_score": 0.0,
+                    "scaling_score": 0.0,
+                    "detected_angles": [],
+                    "radon_score": 0.0,
+                    "radon_transform": None
+                }
+            
             # Apply Radon transform for multiple angles
             angles = np.arange(0, 180, 1)  # 1-degree steps
             radon_transform = radon(image, theta=angles, circle=True)
+            
+            # Validate radon transform dimensions
+            if radon_transform.shape[1] != len(angles):
+                logger.warning(f"Radon transform dimension mismatch: {radon_transform.shape} vs {len(angles)} angles")
+                # Adjust angles to match radon transform
+                angles = angles[:radon_transform.shape[1]]
             
             # Analyze the Radon transform for periodic patterns
             rotation_score = self._analyze_radon_rotation(radon_transform, angles)
@@ -631,6 +648,11 @@ class ResamplingDetector:
             # Calculate energy for each angle
             angle_energies = np.sum(radon_transform**2, axis=1)
             
+            # Ensure dimensions match to prevent index errors
+            min_length = min(len(angle_energies), len(angles))
+            angle_energies = angle_energies[:min_length]
+            angles_subset = angles[:min_length]
+            
             # Find peaks in angle energies
             mean_energy = np.mean(angle_energies)
             std_energy = np.std(angle_energies)
@@ -638,8 +660,8 @@ class ResamplingDetector:
             
             detected_angles = []
             for i, energy in enumerate(angle_energies):
-                if energy > threshold:
-                    detected_angles.append(float(angles[i]))
+                if energy > threshold and i < len(angles_subset):
+                    detected_angles.append(float(angles_subset[i]))
             
             return detected_angles
             

@@ -200,6 +200,80 @@ async def detect_tampering_batch(
             raise DetectionException(f"Batch processing failed: {str(e)}")
 
 
+@router.post("/kyc", response_model=DetectionResponse)
+async def detect_tampering_kyc(
+    request: Request,
+    image: UploadFile = File(..., description="Image file to analyze for KYC"),
+    confidence_threshold: Optional[float] = Form(0.8, description="Confidence threshold (0.0-1.0)")
+):
+    """
+    Fast tampering detection optimized for KYC workflows.
+    
+    This endpoint is optimized for speed and uses only the fastest detection methods:
+    - Error Level Analysis (ELA) - Fast JPEG compression analysis
+    - Metadata Analysis - Quick EXIF data validation
+    
+    Returns minimal response for fast processing (<2 seconds target).
+    """
+    start_time = time.time()
+    temp_file_path = None
+    
+    try:
+        # Validate file upload
+        file_info = await validate_file_upload(image)
+        logger.info(f"KYC processing image: {file_info.filename} ({file_info.file_size} bytes)")
+        
+        # Save uploaded file temporarily
+        temp_file_path = await save_uploaded_file(image)
+        
+        # Create KYC-optimized detection request
+        detection_request = DetectionRequest(
+            methods=[
+                DetectionMethod.ERROR_LEVEL_ANALYSIS,  # Fast JPEG analysis
+                DetectionMethod.METADATA_ANALYSIS     # Quick EXIF check
+            ],
+            confidence_threshold=confidence_threshold,
+            include_regions=False,        # Skip region analysis for speed
+            include_method_details=False  # Minimal response
+        )
+        
+        # Process with KYC optimizations
+        result = await process_single_image_kyc(
+            request, temp_file_path, detection_request
+        )
+        
+        # Update statistics
+        processing_time = time.time() - start_time
+        update_processing_stats(
+            success=True,
+            processing_time=processing_time,
+            is_tampered=result.result.is_tampered if result.result else None,
+            methods_used=["error_level_analysis", "metadata_analysis"]
+        )
+        
+        return result
+        
+    except Exception as e:
+        # Update error statistics
+        processing_time = time.time() - start_time
+        update_processing_stats(success=False, processing_time=processing_time)
+        
+        logger.error(f"KYC detection failed: {str(e)}")
+        
+        if isinstance(e, (FileProcessingException, ModelException, DetectionException)):
+            raise e
+        else:
+            raise DetectionException(f"KYC detection processing failed: {str(e)}")
+    
+    finally:
+        # Clean up temporary file
+        if temp_file_path and os.path.exists(temp_file_path):
+            try:
+                os.unlink(temp_file_path)
+            except Exception as e:
+                logger.warning(f"Failed to clean up temp file {temp_file_path}: {str(e)}")
+
+
 async def validate_file_upload(file: UploadFile) -> FileUploadInfo:
     """Validate uploaded file."""
     try:
@@ -377,6 +451,93 @@ async def process_single_image(
             success=False,
             error=str(e),
             processing_info={"processing_time": processing_time}
+        )
+
+
+async def process_single_image_kyc(
+    request: Request,
+    image_path: str,
+    detection_request: DetectionRequest
+) -> DetectionResponse:
+    """Process a single image with KYC optimizations for speed."""
+    start_time = time.time()
+    
+    try:
+        # Get processing components from app state
+        feature_extractor = getattr(request.app.state, 'feature_extractor', None)
+        result_aggregator = getattr(request.app.state, 'result_aggregator', None)
+        
+        if not feature_extractor:
+            raise ModelException("Feature extractor not available", "feature_extractor")
+        
+        if not result_aggregator:
+            raise ModelException("Result aggregator not available", "result_aggregator")
+        
+        # KYC-optimized preprocessing
+        preprocessor = PreProcessor()
+        
+        # Load and preprocess image with size limits for speed
+        processed_image = preprocessor.process_from_file(image_path)
+        
+        # Resize large images for faster processing (KYC optimization)
+        import cv2
+        if processed_image.image_array is not None:
+            h, w = processed_image.image_array.shape[:2]
+            max_dim = max(h, w)
+            
+            if max_dim > 800:  # Resize if larger than 800px
+                scale = 800 / max_dim
+                new_h, new_w = int(h * scale), int(w * scale)
+                processed_image.image_array = cv2.resize(
+                    processed_image.image_array, 
+                    (new_w, new_h), 
+                    interpolation=cv2.INTER_AREA
+                )
+        
+        # Extract features using only fast methods
+        detection_scores = await asyncio.to_thread(
+            feature_extractor.extract_features,
+            processed_image,
+            selected_engines=['ela', 'metadata']  # Only fast engines
+        )
+        
+        # Aggregate results with minimal processing
+        detection_result = await asyncio.to_thread(
+            result_aggregator.aggregate_results,
+            detection_scores,
+            image_id=os.path.basename(image_path)
+        )
+        
+        # Calculate processing time
+        processing_time = time.time() - start_time
+        
+        # Create minimal response for KYC
+        response = DetectionResponse(
+            success=True,
+            result=detection_result,
+            processing_info={
+                "processing_time": processing_time,
+                "kyc_optimized": True,
+                "methods_used": ["error_level_analysis", "metadata_analysis"],
+                "file_size": os.path.getsize(image_path)
+            }
+        )
+        
+        logger.info(
+            f"KYC image processed: tampered={detection_result.is_tampered}, "
+            f"confidence={detection_result.overall_confidence:.3f}, time={processing_time:.2f}s"
+        )
+        
+        return response
+        
+    except Exception as e:
+        processing_time = time.time() - start_time
+        logger.error(f"KYC image processing failed: {str(e)}")
+        
+        return DetectionResponse(
+            success=False,
+            error=str(e),
+            processing_info={"processing_time": processing_time, "kyc_optimized": True}
         )
 
 
