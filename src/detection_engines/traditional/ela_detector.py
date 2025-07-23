@@ -94,7 +94,7 @@ class ErrorLevelAnalyzer:
             confidence = max(0.0, min(anomaly_score * 2.0, 1.0))  # Scale to 0-1 range
             tampering_probability = max(0.0, min(anomaly_score, 1.0))
             
-            processing_time = time.time() - start_time
+            processing_time = max(0.0, time.time() - start_time)  # Ensure non-negative
             
             return DetectionScore(
                 method=DetectionMethod.ERROR_LEVEL_ANALYSIS,
@@ -115,7 +115,7 @@ class ErrorLevelAnalyzer:
             
         except Exception as e:
             logger.error(f"ELA analysis failed: {str(e)}")
-            processing_time = time.time() - start_time
+            processing_time = max(0.0, time.time() - start_time)  # Ensure non-negative
             
             return DetectionScore(
                 method=DetectionMethod.ERROR_LEVEL_ANALYSIS,
